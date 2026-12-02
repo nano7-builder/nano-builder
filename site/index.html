@@ -16,7 +16,7 @@
     <span id="status" class="dim" aria-live="polite"></span>
     <span id="verdict"></span>
     <button type="button" class="button" id="open-setup" hidden>Setup</button>
-    <button type="button" class="appearance" id="appearance" title="Switch light / dark" aria-label="Switch between light and dark">
+    <button type="button" class="appearance" id="appearance" title="Light or dark page" aria-label="Light or dark page">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
     </button>
   </div>
@@ -86,6 +86,7 @@
         <label class="button small">Choose image…<input type="file" id="wall-file" accept="image/*" hidden></label>
         <span id="wall-file-name" class="dim"></span>
       </div>
+      <p id="wall-note" class="dim small" hidden>After installing, choose it once in the iPod's wallpaper settings (the 4th one).</p>
     </fieldset>
 
     <fieldset id="nanoapps-controls" disabled hidden>
@@ -98,7 +99,8 @@
         </div>
         <div id="apps-list" class="apps"></div>
         <label class="check"><input type="checkbox" id="na-data"> Include sample data</label>
-        <p id="na-base" class="warning" hidden>Apps need a NanoApps IPSW to run.</p>
+        <p id="na-data-note" class="dim small" hidden>Example notes, contacts and so on. Replaces those apps' data already on the iPod.</p>
+        <p id="na-base" class="warning" hidden>These apps only run on a NanoApps IPSW. Open one from Setup.</p>
       </div>
     </fieldset>
 
@@ -129,10 +131,10 @@
             <label><input type="radio" name="model" value="2012"> 2012 model</label>
             <label><input type="radio" name="model" value="2015"> 2015 model</label>
           </div></li>
-        <li><span class="step-name">NanoApps</span>
-          <div class="segmented" role="radiogroup" aria-label="NanoApps">
-            <label><input type="radio" name="setup-na" value="0"> Without</label>
-            <label><input type="radio" name="setup-na" value="1"> With NanoApps</label>
+        <li><span class="step-name">Homebrew apps (NanoApps)</span>
+          <div class="segmented" role="radiogroup" aria-label="Homebrew apps (NanoApps)">
+            <label><input type="radio" name="setup-na" value="0"> No</label>
+            <label><input type="radio" name="setup-na" value="1"> Yes</label>
           </div></li>
         <li><span class="step-name">Download the firmware</span>
           <div class="row"><a class="button" id="setup-download" target="_blank" rel="noopener">Download</a>
@@ -141,7 +143,7 @@
           <div class="row"><label class="button primary" id="pick-label">Choose IPSW…<input type="file" id="pick" accept=".ipsw,.zip" hidden></label>
             <span class="dim small">Stays on your computer.</span></div></li>
       </ol>
-      <p class="dim small">Not sure which model? Pick one. iTunes refuses the wrong one and leaves the iPod unchanged.</p>
+      <p class="dim small">Not sure which model? Guess: iTunes rejects the wrong file without changing anything.</p>
       <button type="button" class="link" id="setup-back" hidden>Back to preview</button>
     </div>
     <div class="screens" hidden>

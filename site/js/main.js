@@ -399,6 +399,8 @@ function syncWall() {
   $("#wall-colours").hidden = t !== "solid" && t !== "gradient";
   $("#wall-b-wrap").hidden = t !== "gradient";
   $("#wall-image").hidden = t !== "image";
+  // Pictures and gradients go into a wallpaper slot the iPod doesn't select by itself.
+  $("#wall-note").hidden = t !== "image" && t !== "gradient";
   $("#wall-a").value = state.wall.a;
   $("#wall-b").value = state.wall.b;
 }
@@ -528,9 +530,9 @@ $("#setup-back").addEventListener("click", () => showSetup(false));
 
 function buildBlocker() {
   if (!loaded) return "Load your firmware first.";
-  if (!loaded.known?.buildable) return "Building needs the supported iPod_1.1.2_39A10023.ipsw or a known NanoApps build of it.";
-  if (!state.model) return "Choose your iPod's model first.";
-  if (state.wall.type === "image" && !state.wallImage) return "Choose a wallpaper image first, or pick another wallpaper option.";
+  if (!loaded.known?.buildable) return "This file can be previewed but not built. Use Apple's 1.1.2 file or a NanoApps release (see Setup).";
+  if (!state.model) return "Choose your iPod model in Setup first.";
+  if (state.wall.type === "image" && !state.wallImage) return "Choose a wallpaper image, or pick another wallpaper option.";
   return null;
 }
 
@@ -593,20 +595,20 @@ $("#build").addEventListener("click", async () => {
     status.textContent = "";
     const parts = [apps?.apps ? `${apps.apps} apps` : "", apps ? `${apps.runtime} runtime` : "", apps?.sampleData ? "sample data" : ""].filter(Boolean).join(", ");
     $("#build-result").innerHTML = `
-      <div class="done" title="${report.changedBytes.toLocaleString()} bytes changed (${formats}${escapeHtml(fontNote)}), all where intended. SHA-256 ${report.sha256}">
-        <strong>Built and checked</strong> · ${report.images.toLocaleString()} images${report.font ? ` · ${escapeHtml(fontLabel)}` : ""} · ${seconds} s</div>
+      <div class="done" title="${report.images.toLocaleString()} images${escapeHtml(fontNote)}; ${report.changedBytes.toLocaleString()} bytes changed (${formats}), all where intended; ${seconds} s. SHA-256 ${report.sha256}">
+        <strong>Built and checked</strong></div>
       <div class="row">
         <a class="button primary" id="download" href="${downloadUrl}" download="${escapeHtml(name)}">Download IPSW</a>
         ${apps ? `<a class="button" id="download-apps" href="${appsUrl}" download="${escapeHtml(appsName)}" title="${escapeHtml(parts)} · NanoApps ${escapeHtml(apps.release.source_commit.slice(0, 7))}">Download apps</a>` : ""}
       </div>
       <details><summary>Install</summary>
         <ol>
-          <li>iTunes: hold <kbd>Shift</kbd> and click <strong>Check for Update</strong>. Finder: hold <kbd>Option</kbd> and click <strong>Update</strong>. Not Restore, which erases the iPod.</li>
+          <li>In iTunes, hold <kbd>Shift</kbd> and click <strong>Check for Update</strong> (in Finder, hold <kbd>Option</kbd> and click <strong>Update</strong>). Don't use Restore: it erases the iPod.</li>
           <li>Choose <code>${escapeHtml(name)}</code>.</li>
-          ${apps ? `<li>Unzip <code>${escapeHtml(appsName)}</code> and copy its folders to the top of the iPod's disk, then eject. Its <code>Library</code> holds the NanoApps runtime and replaces the one on the iPod.</li>` : ""}
+          ${apps ? `<li>Unzip <code>${escapeHtml(appsName)}</code>, copy everything in it to the top of the iPod's disk, replacing what's there, then eject.</li>` : ""}
         </ol>
-        To undo, update the same way with <a href="#" class="link" id="download-undo">your original IPSW, marked for the ${escapeHtml(state.model)} model</a>.
-        A plain Restore installs Apple's own software for your model instead${state.model === "2012" ? " (1.0.4 on the 2012 model)" : ""} and erases the iPod.
+        To undo, update the same way with <a href="#" class="link" id="download-undo">your original IPSW</a>.
+        Restoring instead erases the iPod and installs Apple's version for your model${state.model === "2012" ? " (1.0.4 on the 2012 model)" : ""}.
       </details>`;
     $("#download-undo").addEventListener("click", async (e) => {
       e.preventDefault();
@@ -674,6 +676,7 @@ function syncNanoApps() {
   // The section only appears when NanoApps was chosen in setup (or a NanoApps IPSW was opened).
   $("#nanoapps-controls").hidden = !state.nanoapps.enabled;
   $("#na-data").checked = state.nanoapps.sampleData;
+  $("#na-data-note").hidden = !state.nanoapps.sampleData;
   $("#na-base").hidden = !loaded || !!loaded.known?.nanoapps;
   if (!catalogue) return;
   for (const box of document.querySelectorAll("#apps-list input")) box.checked = state.nanoapps.apps.has(box.value);
@@ -687,6 +690,6 @@ $("#apps-list").addEventListener("change", (e) => {
   else state.nanoapps.apps.delete(e.target.value);
   syncNanoApps();
 });
-$("#na-data").addEventListener("change", (e) => { state.nanoapps.sampleData = e.target.checked; resetBuild(); });
+$("#na-data").addEventListener("change", (e) => { state.nanoapps.sampleData = e.target.checked; $("#na-data-note").hidden = !e.target.checked; resetBuild(); });
 $("#apps-all").addEventListener("click", () => { state.nanoapps.apps = new Set(catalogue.apps.map((a) => a.id)); syncNanoApps(); });
 $("#apps-none").addEventListener("click", () => { state.nanoapps.apps.clear(); syncNanoApps(); });

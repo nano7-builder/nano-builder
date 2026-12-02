@@ -133,7 +133,7 @@ export async function buildTheme(r, look, step = () => {}) {
     const made = uiFontFor(look.font.bytes, original, node.size);
     font = { id: look.font.id, node, bytes: made.bytes, filled: made.filled };
   }
-  if (!patches.length && !font) throw new Error("These choices don't change anything. Pick a theme, font, icons or wallpaper first.");
+  if (!patches.length && !font) throw new Error("Nothing to change yet: pick a theme, font, icons or wallpaper.");
 
   // 2. Where each new byte lives in Firmware.MSE: files on the disk are spread over FAT clusters.
   step("Placing artwork into the firmware");
