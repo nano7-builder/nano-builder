@@ -1,20 +1,16 @@
 // SHA-256 and the list of firmware files this editor knows about.
 // `buildable` files can be themed and saved; any other file can still be previewed.
+// Only NanoApps' IPSWs are buildable: Apple's own 1.1.2 doesn't start with a changed resource disk
+// (artwork or font; device-tested 2026-12-02), while the same changes on a NanoApps base do.
 
-// Apple's 1.1.2 update (marked for the 2015 model; the build re-marks it for the chosen model).
-// secure-appldnld serves the same file over https, which browsers require for downloads from https pages.
-export const APPLE_IPSW = {
-  file: "iPod_1.1.2_39A10023.ipsw",
-  url: "https://secure-appldnld.apple.com/ipod/sbml/osx/bundles/031-59796-20160525-8E6A5D46-21FF-11E6-89D1-C5D3662719FC/iPod_1.1.2_39A10023.ipsw",
-  sha256: "960d570aa073f278f21b2c99d1aa3601ef136539353492b71cc71f462870a252",
-  size: 121168449,
-};
+// Apple's 1.1.2 update: recognised for preview only.
+const APPLE_SHA256 = "960d570aa073f278f21b2c99d1aa3601ef136539353492b71cc71f462870a252";
 
 export const KNOWN = {
-  [APPLE_IPSW.sha256]: {
-    name: APPLE_IPSW.file,
+  [APPLE_SHA256]: {
+    name: "iPod_1.1.2_39A10023.ipsw",
     label: "iPod nano 7th generation, software 1.1.2",
-    buildable: true,
+    buildable: false,
     nanoapps: false,
   },
   // An earlier NanoApps build of 1.1.2 (2026-11): same loader and font as the release files, same artwork.

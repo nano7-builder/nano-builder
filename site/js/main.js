@@ -4,7 +4,7 @@ import { explore } from "./explore.js";
 import { ICONS } from "./art.js";
 import { ICON_PRESETS, loadGlyphs, composeIcon, tapAlpha, styleKey } from "./icons.js";
 import { Artwork, drawScreen, loadFonts, toCanvas, W, H } from "./preview.js";
-import { APPLE_IPSW, addKnown, sha256 } from "./hash.js";
+import { addKnown, sha256 } from "./hash.js";
 import { THEME_PRESETS, hexRgb } from "./theme.js";
 import { buildTheme, originalForModel } from "./build.js";
 import { loadCatalogue as loadNanoApps, buildAppsZip } from "./nanoapps.js";
@@ -21,7 +21,7 @@ const state = {
   wall: { type: "stock", a: "#2b2d32", b: "#121316" },
   wallImage: null,     // canvas made from the user's photo
   model: localStorage.getItem("nano-builder.model"), // "2012" | "2015" | null until chosen
-  nanoapps: { enabled: false, apps: new Set(), sampleData: false },
+  nanoapps: { apps: new Set(), sampleData: false },   // no apps chosen = no apps download
 };
 let loaded = null;     // explore() result for the loaded file
 let fileName = "";
@@ -67,7 +67,6 @@ $("#pick").addEventListener("change", async (e) => {
     status.textContent = file.name;
     setControls(true);
     refreshIconPreviews();
-    if (r.known?.nanoapps) state.nanoapps.enabled = true;
     syncNanoApps();
     syncSetup();
     showSetup(false);
@@ -142,7 +141,7 @@ function render(reset = true) {
       icons: new Map(ICONS.map((i) => [i.key, iconStyle ? iconCanvasFor(i.key, iconStyle) : null])),
       wallpaper: wallpaperCanvas(),
       // Home screen pages: 8 stock apps plus any NanoApps, 6 to a page.
-      pages: Math.ceil((8 + (state.nanoapps.enabled ? state.nanoapps.apps.size : 0)) / 6),
+      pages: Math.ceil((8 + state.nanoapps.apps.size) / 6),
       fontFamily: state.font !== "stock" && fontBytes.has(state.font) ? `nb-${state.font}` : null,
     };
     try {
@@ -298,7 +297,7 @@ function refreshIconPreviews() {
   grid.hidden = !style || !glyphs;
   if (grid.hidden) return;
   const keys = ICONS.map((i) => i.key);
-  if (state.nanoapps.enabled && catalogue) for (const a of catalogue.apps) if (state.nanoapps.apps.has(a.id)) keys.push(`app-${a.id}`);
+  if (catalogue) for (const a of catalogue.apps) if (state.nanoapps.apps.has(a.id)) keys.push(`app-${a.id}`);
   grid.replaceChildren(...keys.map((k) => {
     const c = document.createElement("canvas");
     c.width = c.height = 112;
@@ -416,7 +415,7 @@ $("#save-preset").addEventListener("click", () => {
     font: state.font,
     icons: state.icons.preset === "custom" ? { custom: state.icons.custom } : state.icons.preset,
     wallpaper: state.wall.type === "image" ? { type: "stock" } : state.wall,
-    nanoapps: { enabled: state.nanoapps.enabled, apps: [...state.nanoapps.apps], sampleData: state.nanoapps.sampleData },
+    nanoapps: { apps: [...state.nanoapps.apps], sampleData: state.nanoapps.sampleData },
   };
   const url = URL.createObjectURL(new Blob([JSON.stringify(preset, null, 2)], { type: "application/json" }));
   const a = Object.assign(document.createElement("a"), { href: url, download: "nano-theme.json" });
@@ -447,9 +446,10 @@ $("#load-preset").addEventListener("change", async (e) => {
       state.icons.preset = "custom";
       state.icons.custom = { ...state.icons.custom, ...p.icons.custom };
     }
-    if (p.nanoapps && typeof p.nanoapps.enabled === "boolean") {
-      state.nanoapps.enabled = p.nanoapps.enabled;
-      if (Array.isArray(p.nanoapps.apps)) state.nanoapps.apps = new Set(p.nanoapps.apps.filter((id) => catalogue?.apps.some((a) => a.id === id)));
+    if (p.nanoapps && typeof p.nanoapps === "object") {
+      // Older presets have `enabled`; off meant no apps.
+      if (p.nanoapps.enabled === false) state.nanoapps.apps = new Set();
+      else if (Array.isArray(p.nanoapps.apps)) state.nanoapps.apps = new Set(p.nanoapps.apps.filter((id) => catalogue?.apps.some((a) => a.id === id)));
       if (typeof p.nanoapps.sampleData === "boolean") state.nanoapps.sampleData = p.nanoapps.sampleData;
       syncNanoApps();
     }
@@ -489,7 +489,6 @@ document.querySelectorAll('input[name="model"]').forEach((r) => {
 let nanoRelease = null;   // nanoapps/release.json, once loaded
 
 function syncSetup() {
-  for (const r of document.querySelectorAll('input[name="setup-na"]')) r.checked = (r.value === "1") === state.nanoapps.enabled;
   const a = $("#setup-download");
   $("#pick-label").setAttribute("aria-disabled", String(!state.model));
   $("#pick").disabled = !state.model;
@@ -501,16 +500,12 @@ function syncSetup() {
     return;
   }
   const mb = (n) => `${Math.round(n / 1e6)} MB`;
-  let file;
-  if (state.nanoapps.enabled) {
-    file = nanoRelease?.ipsw?.[state.model];
-    $("#setup-source").textContent = file ? `from NanoApps on GitHub · ${mb(file.size)}` : "Loading NanoApps release…";
-  } else {
-    file = APPLE_IPSW;
-    $("#setup-source").textContent = `from Apple · ${mb(file.size)}`;
-  }
+  // Always NanoApps' release: the iPod only starts a themed Apple file through NanoApps' firmware.
+  const file = nanoRelease?.ipsw?.[state.model];
+  $("#setup-source").textContent = file ? `from NanoApps on GitHub · ${mb(file.size)}` : "Loading NanoApps release…";
   a.setAttribute("aria-disabled", String(!file));
-  if (file) { a.href = file.url; a.textContent = `Download ${file.file}`; } else a.removeAttribute("href");
+  a.textContent = "Download";
+  if (file) { a.href = file.url; a.title = file.file; } else { a.removeAttribute("href"); a.removeAttribute("title"); }
 }
 
 function showSetup(on) {
@@ -520,17 +515,14 @@ function showSetup(on) {
   $("#setup-back").hidden = !loaded;
 }
 
-document.querySelectorAll('input[name="setup-na"]').forEach((r) => r.addEventListener("change", (e) => {
-  state.nanoapps.enabled = e.target.value === "1";
-  syncNanoApps();
-  syncSetup();
-}));
 $("#open-setup").addEventListener("click", () => showSetup(true));
 $("#setup-back").addEventListener("click", () => showSetup(false));
 
 function buildBlocker() {
   if (!loaded) return "Load your firmware first.";
-  if (!loaded.known?.buildable) return "This file can be previewed but not built. Use Apple's 1.1.2 file or a NanoApps release (see Setup).";
+  if (!loaded.known?.buildable) return loaded.known && !loaded.known.nanoapps
+    ? "Apple's own file can be previewed but not built: a themed copy of it won't start on the iPod. Use the NanoApps file from Setup."
+    : "This file can be previewed but not built. Use the NanoApps file from Setup.";
   if (!state.model) return "Choose your iPod model in Setup first.";
   if (state.wall.type === "image" && !state.wallImage) return "Choose a wallpaper image, or pick another wallpaper option.";
   return null;
@@ -585,7 +577,7 @@ $("#build").addEventListener("click", async () => {
 
     // NanoApps disk files: the chosen apps, picked from NanoApps' own release zip.
     let apps = null, appsName = "";
-    if (state.nanoapps.enabled) {
+    if (state.nanoapps.apps.size) {
       apps = await buildAppsZip(state.nanoapps, (s) => { status.textContent = s + "…"; }, appIconFor);
       if (apps) {
         appsUrl = URL.createObjectURL(apps.blob);
@@ -673,8 +665,6 @@ async function loadCatalogue() {
 }
 
 function syncNanoApps() {
-  // The section only appears when NanoApps was chosen in setup (or a NanoApps IPSW was opened).
-  $("#nanoapps-controls").hidden = !state.nanoapps.enabled;
   $("#na-data").checked = state.nanoapps.sampleData;
   $("#na-data-note").hidden = !state.nanoapps.sampleData;
   $("#na-base").hidden = !loaded || !!loaded.known?.nanoapps;

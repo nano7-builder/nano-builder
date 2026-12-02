@@ -19,10 +19,11 @@ your firmware is never uploaded.
 
 ## Using it
 
-1. Pick your model (2012 or 2015) and whether you want NanoApps, then download the official file
-   the page links to.
-2. Open it in the page and choose your look.
-3. Build, and download the themed IPSW (plus the apps zip with NanoApps).
+1. Pick your model (2012 or 2015) and download the firmware the page links to: NanoApps' release of
+   Apple's 1.1.2. Themes are always built on it, because the iPod won't start a themed copy of
+   Apple's own file.
+2. Open it in the page, choose your look and any apps (or none).
+3. Build, and download the themed IPSW (plus the apps zip, if you chose apps).
 4. In iTunes hold Shift and click **Check for Update** (Finder: Option and **Update**), then choose
    the themed file. Copy the apps zip's folders to the top of the iPod's disk.
 
