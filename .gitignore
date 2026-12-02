@@ -1,0 +1,13 @@
+# Apple firmware and anything derived from it never goes in the repo
+*.ipsw
+*.MSE
+*.bin
+fw_dram*
+# device logs contain the AirPods' Bluetooth address
+patches/btlog-*.txt
+# local build outputs
+bins/
+__pycache__/
+# VS Code's C/C++ symbol database (hundreds of MB)
+.vscode/*.DB*
+.vscode/*.db*

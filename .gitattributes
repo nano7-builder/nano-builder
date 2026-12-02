@@ -1,0 +1,6 @@
+# Text files are stored with LF line endings
+* text=auto eol=lf
+# Shell scripts run in WSL/Linux: keep LF line endings on every platform
+*.sh text eol=lf
+*.zip binary
+*.png binary

@@ -1,0 +1,13 @@
+Graphite glyphs (site/icons/glyphs.png, cells whose source is "graphite" in glyphs.json)
+Copyright (c) 2026 the nano-builder authors
+
+These glyphs are licensed under the Creative Commons Attribution 4.0 International License
+(CC BY 4.0). You may copy, adapt and share them for any purpose, including commercially, as long as
+you give appropriate credit ("Graphite glyphs by the nano-builder authors, CC BY 4.0"), link to the
+licence, and indicate if changes were made.
+
+Licence: https://creativecommons.org/licenses/by/4.0/
+Legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+The Font Awesome glyphs in the same sheet are by Fonticons, Inc. under their own terms; see
+LICENSE-FontAwesome.txt. The nano-builder code is GPLv3; see LICENSE at the repository root.

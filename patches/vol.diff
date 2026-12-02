@@ -1,0 +1,177 @@
+--- system/silver_resident/aap_transport.c.orig	2026-11-30 22:55:10.568556265 +0000
++++ system/silver_resident/aap_transport.c	2026-11-30 23:19:54.654799317 +0000
+@@ -81,6 +81,9 @@
+ /* Receive sink: cb(cid, data, len, fn). The buffer is shared and reused, so the
+  * only safe thing to do is copy what we need now. */
+ static unsigned s_cb_log;
++static unsigned s_own_sent;
++static int s_tx;                 /* frames sent so far */
++static uint32_t s_tx_ms;
+ static void aap_advance(void);
+ 
+ /* The firmware calls this for several event kinds with different argument shapes,
+@@ -139,6 +142,10 @@
+             unsigned id = p[6];
+             if (id == 0x0d) s_aap.mode_seen = p[7];
+             if (id < 64u) { s_aap.ctl_val[id] = p[7]; s_aap.ctl_val2[id] = len > 8u ? p[8] : 0u; s_aap.ctl_seq[id]++; }
++            if (id == 0x06) {
++                hb_trace_log("AAPOWNS ", p[7], s_own_sent);
++                if (p[7] != 1u && s_tx == 5 && s_own_sent < 4u) { s_tx = 4; s_tx_ms = hb_time_uptime_ms(); }
++            }
+         } else if (op == 0x001d && len > 14u) {          /* device information: NUL-separated strings from p[11] */
+             unsigned o = 11u;
+             while (o < 16u && o < len && (p[o] < 0x20 || p[o] > 0x7e)) o++;   /* tolerate a shifted start */
+@@ -235,15 +242,16 @@
+ static uint8_t s_f_sub[10]   = { 4,0,4,0, 0x0f,0, 0xff,0xff,0xff,0xff };
+ static uint8_t s_bs[64] __attribute__((aligned(8)));
+ static uint8_t s_f_feat[14]  = { 4,0,4,0, 0x4d,0, 0xd7,0, 0,0,0,0,0,0 };   /* LibrePods' current flags (older docs: 0xff) */
+-static int s_tx;                 /* frames sent so far */
+ static unsigned s_tx_tries;
+-static uint32_t s_tx_ms;
++
+ static int s_in_adv;
+ 
+ /* Ask for the proximity ENC_KEY (opcode 0x30, type 4): the AirPods answer with opcode 0x31. It decrypts
+  * the exact battery levels in their LE advertisements and proves an advertisement is from *our* AirPods. */
+ static uint8_t s_f_key[8] = { 4,0,4,0, 0x30,0, 0x04,0 };
+ 
++static uint8_t s_f_own[11] = { 4,0,4,0, 9,0, 0x06, 1, 0,0,0 };
++
+ static int aap_tx(const void *pkt, int len, unsigned cid)
+ {
+     for (unsigned i = 0; i < sizeof s_bs; i++) s_bs[i] = 0;
+@@ -264,12 +272,12 @@
+ {
+     if (s_tx_tries) s_tx_tries--;
+     s_tx_block_ms = now + 250u;
+-    if (++s_early > 80u) s_tx_tries = 10u;      /* about 20 s of "not ready": give up until the next session */
++    if (++s_early > 80u) s_tx_tries = 14u;      /* about 20 s of "not ready": give up until the next session */
+ }
+ 
+ static void aap_advance(void)
+ {
+-    if (s_in_adv || s_tx >= 4 || s_tx_tries >= 10) return;
++    if (s_in_adv || s_tx >= 5 || s_tx_tries >= 14) return;
+     uint8_t *c = find_chan(AAP_PSM, 1);
+     if (!c) return;                               /* not open yet */
+     unsigned cid = *(volatile uint16_t *)(c + 2);
+@@ -303,7 +311,18 @@
+         int rc = aap_tx(s_f_key, sizeof s_f_key, cid);
+         hb_trace_log("AAPTX4R ", (uint32_t)rc, 0);
+         if (rc == RC_CHAN_NOT_READY) not_ready_backoff(now);
+-        if (rc == 0) s_tx = 4;
++        if (rc == 0) { s_tx = 4; s_tx_ms = now; }
++    } else if (s_tx == 4 && (int32_t)(now - s_tx_ms) >= 150) {
++        /* OWNS_CONNECTION = 1 (control 0x06): claim the audio route, as LibrePods does when it takes the
++         * AirPods over from an iPhone. Without it, AirPods set up on an iCloud device may keep rendering
++         * only that device's audio and leave the nano connected but silent. */
++        s_tx_tries++;
++        s_own_sent++;
++        hb_trace_log("AAPOWN  ", cid, s_own_sent);
++        int rc = aap_tx(s_f_own, sizeof s_f_own, cid);
++        hb_trace_log("AAPOWNR ", (uint32_t)rc, 0);
++        if (rc == RC_CHAN_NOT_READY) not_ready_backoff(now);
++        if (rc == 0) { s_tx = 5; s_tx_ms = now; }
+     }
+     s_in_adv = 0;
+ }
+@@ -354,11 +373,50 @@
+     s_in_adv = 0;
+ }
+ 
++/* ---- AirPods absolute volume -------------------------------------------------
++ * AirPods that were set up on an iPhone come back to the nano at absolute volume 0 and stay silent; the nano
++ * never sends AVRCP SetAbsoluteVolume (its controller only registers for volume notifications). The stock
++ * command marshaller (0x080ece00) has no case for PDU 0x50, so we hand the already-marshalled vendor-dependent
++ * payload to the layer below it, exactly as 0x08100c3c does after marshalling:
++ *   0x080f0948(OI_BD_ADDR *addr, uint8_t *transaction, frame *f)   -> 0x081014ec (AVCTP send)
++ *   frame: u8 ctype (0 CONTROL), u8 subunit type (9 panel), u8 subunit id, u8 opcode (0 vendor dep.),
++ *          u8 *payload, u16 length
++ *   payload: company 00 19 58, PDU 0x50, packet type 0, param length 00 01, volume (0..0x7f) */
++#define A_AVRCP_SEND   0x080f0949u
++#define AV_VOLUME      0x40u                 /* ~50 %; the nano's own volume then scales within it */
++#define AV_DELAY_MS    400u
++static uint8_t s_av_payload[8] __attribute__((aligned(4))) = { 0x00, 0x19, 0x58, 0x50, 0x00, 0x00, 0x01, AV_VOLUME };
++static struct { uint8_t ctype, subunit, subid, opcode; uint8_t *data; uint16_t len; uint16_t pad; } s_av_frame;
++static uint8_t s_av_bd[6] __attribute__((aligned(4)));
++static uint8_t s_av_trans;
++static unsigned s_av_sent;
++
++static uint8_t *find_chan(uint16_t psm, int require_open);
++void aap_vol_poll(void)
++{
++    uint32_t t = g_av_req;
++    if (!t) return;
++    if ((int32_t)(hb_time_uptime_ms() - t) < (int32_t)AV_DELAY_MS) return;   /* let AVRCP settle */
++    g_av_req = 0;
++    if (s_av_sent >= 8u) return;                      /* never more than a handful per boot */
++    uint8_t *av = find_chan(AVDTP_PSM, 1);
++    if (!av) { hb_trace_log("AVVOLNA ", 0, 0); return; }
++    for (int i = 0; i < 6; i++) s_av_bd[i] = av[0x2e + i];
++    s_av_frame.ctype = 0; s_av_frame.subunit = 9; s_av_frame.subid = 0; s_av_frame.opcode = 0;
++    s_av_frame.data = s_av_payload; s_av_frame.len = sizeof s_av_payload; s_av_frame.pad = 0;
++    s_av_trans = 0;
++    s_av_sent++;
++    hb_trace_log("AVVOL   ", AV_VOLUME, s_av_sent);
++    int rc = ((int (*)(void *, uint8_t *, void *))A_AVRCP_SEND)(s_av_bd, &s_av_trans, &s_av_frame);
++    hb_trace_log("AVVOLR  ", (uint32_t)rc, s_av_trans);
++}
++
+ /* Called from the resident's dispatch hook. Cheap when nothing needs doing:
+  * two table scans and a byte read. */
+ int hb_aap_poll(void)
+ {
+     if (!s_ready_published) publish();
++    aap_vol_poll();                                 /* AirPods volume 0 -> set it (see above) */
+     aap_le_poll();                                  /* LE scan control: a few compares when idle */
+     s_aap.link_avdtp = count_chan_open(AVDTP_PSM);  /* the page shows "connect your AirPods" when this is 0 */
+ 
+@@ -380,7 +438,7 @@
+     }
+     s_aap.state = 0;
+     s_aap.cid = 0;
+-    s_tx = 0; s_tx_tries = 0; s_early = 0; s_tx_block_ms = 0;
++    s_tx = 0; s_tx_tries = 0; s_early = 0; s_tx_block_ms = 0; s_own_sent = 0;
+     if (s_was_open) {                       /* session just ended */
+         s_was_open = 0;
+         s_need_new_link = 1;
+--- system/silver_resident/btlog.c.orig	2026-11-30 23:19:54.636446412 +0000
++++ system/silver_resident/btlog.c	2026-11-30 23:19:54.654248543 +0000
+@@ -113,9 +113,22 @@
+  *   f[0..3] = r0..r3 (this, module, file, func)   f[4] = r4 (alignment filler)   f[5] = lr
+  *   f[6] = line   f[7] = level   f[8] = fmt   f[9..12] = the first variadic words
+  * Reading f[9..12] may run past the caller's real arguments; that is plain stack memory. */
++#define FMT_AV_REGISTER 0x0877cba4u   /* "Registering for absolute volume change notifications on device %s" */
++#define FMT_AV_REPORT   0x0877cc88u   /* "Received %s notification for absolute volume 0x%02x (~%d%%) from device %s" */
++volatile uint32_t g_av_armed, g_av_req, g_av_seen;
++
+ void btl_record(const uint32_t *f)
+ {
+     btl_hdr_t *h = s_hdr;
++    if (f[8] == FMT_AV_REGISTER) {
++        g_av_armed = 1u;
++    } else if (f[8] == FMT_AV_REPORT) {
++        g_av_seen = f[10] | 0x100u;                     /* last reported volume, for the trace */
++        if (g_av_armed) {                               /* first report after a connect only */
++            g_av_armed = 0u;
++            if ((f[10] & 0xffu) == 0u) g_av_req = hb_time_uptime_ms() | 1u;
++        }
++    }
+     if (!h) return;
+     uint32_t module = f[1], lr = f[5], line = f[6], level = f[7], fmt = f[8];
+ 
+--- system/silver_resident/compat_fixes.h.orig	2026-11-30 23:19:54.638940441 +0000
++++ system/silver_resident/compat_fixes.h	2026-11-30 23:19:54.653843179 +0000
+@@ -19,6 +19,12 @@
+ int did_spoof_install(void);
+ unsigned did_spoof_calls(void);
+ 
++/* AirPods absolute volume (btlog.c sees the stack's AVRCP log lines, aap_transport.c acts):
++ * g_av_armed is set by "Registering for absolute volume change notifications" (once per AVRCP connect);
++ * the next volume report, if it is 0, sets g_av_req to the uptime (ms, |1) at which it was seen. */
++extern volatile uint32_t g_av_armed, g_av_req, g_av_seen;
++void aap_vol_poll(void);
++
+ /* aap_transport.c: the resident owns the AAP L2CAP channel. */
+ void hb_aap_init(void);
+ int hb_aap_poll(void);

@@ -1,0 +1,26 @@
+{
+  "repo": "danfragoso/n7airpods",
+  "tag": "v0.1.0",
+  "source_commit": "ae67541cb8e6079d76c90ef9b59a399a2096e698",
+  "nanoapps_commit": "0c2bd815217b964f364edd527ae07c72b4217b94",
+  "apple_art": false,
+  "patches": [
+    {
+      "file": "patches/vol.diff",
+      "sha256": "ebddec7528bc054b354cd467de0f4e6cdec5c43fd3a5923ec7ccd8b0036246ef",
+      "what": "nano-builder's AirPods volume fix in the resident (docs/airpods-volume-notes.md); modified from upstream"
+    }
+  ],
+  "file": "n7airpods-0.1.0-noart-volfix.zip",
+  "sha256": "5f59331e54bd081420d3a9155ad4f62fe51f72c56e5a94468391d74c2697a532",
+  "size": 199071,
+  "app_folders": [
+    "AirPods.nanoapp"
+  ],
+  "runtime": true,
+  "resident_abi": 2,
+  "resident_firmware": "0x10102",
+  "resident_version": 1795637067,
+  "built_with": "tools/vendor_n7airpods.sh (n7airpods ./install.sh --build-only --no-apple-art, NanoApps ./start package, wrap_resident_slot.py)",
+  "licence": "MIT (LICENSE-n7airpods.txt); app fonts are Inter, SIL OFL 1.1 (LICENSE-Inter-OFL.txt); NanoApps MIT"
+}

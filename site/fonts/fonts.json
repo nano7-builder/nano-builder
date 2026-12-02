@@ -1,0 +1,42 @@
+[
+  {
+    "id": "inter",
+    "label": "Inter",
+    "kind": "Modern sans",
+    "file": "inter.ttf",
+    "sha256": "4fd2521d2425610c26930743013a1d739cb288edc7236a43c87845de200ea4b6",
+    "licence": "inter-OFL.txt",
+    "source": "https://github.com/google/fonts/tree/659809eda7ec80537c26fcc286990c183a71dab0/ofl/inter",
+    "weight": 700
+  },
+  {
+    "id": "manrope",
+    "label": "Manrope",
+    "kind": "Geometric sans",
+    "file": "manrope.ttf",
+    "sha256": "e8f35b52af9bf935fd55c85b7f44110dd542d044e1227af54af2e5d157799a1a",
+    "licence": "manrope-OFL.txt",
+    "source": "https://github.com/google/fonts/tree/659809eda7ec80537c26fcc286990c183a71dab0/ofl/manrope",
+    "weight": 700
+  },
+  {
+    "id": "nunito",
+    "label": "Nunito",
+    "kind": "Rounded sans",
+    "file": "nunito.ttf",
+    "sha256": "f204374ecfecbfffcb85a2fe93e748662141dee0db68db80f87c8f4bb8198617",
+    "licence": "nunito-OFL.txt",
+    "source": "https://github.com/google/fonts/tree/659809eda7ec80537c26fcc286990c183a71dab0/ofl/nunito",
+    "weight": 700
+  },
+  {
+    "id": "literata",
+    "label": "Literata",
+    "kind": "Serif",
+    "file": "literata.ttf",
+    "sha256": "df1b3998897ff680d31b9fe9874d474fd1add29a460a2ba90d84ed2b6edd6136",
+    "licence": "literata-OFL.txt",
+    "source": "https://github.com/google/fonts/tree/659809eda7ec80537c26fcc286990c183a71dab0/ofl/literata",
+    "weight": 600
+  }
+]

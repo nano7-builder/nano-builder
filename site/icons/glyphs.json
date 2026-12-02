@@ -1,0 +1,595 @@
+{
+ "format": "nano-builder-glyphs",
+ "version": 1,
+ "cell": 256,
+ "cols": 8,
+ "units": 112,
+ "note": "Each cell stands for the 112-unit icon canvas; white = glyph. Keep the grid and order to make your own sheet.",
+ "sources": {
+  "graphite": "Original Graphite drawings by the nano-builder authors, CC BY 4.0. See README.md and LICENSE-Graphite.txt.",
+  "fontawesome": "Font Awesome Free 7.2.0 Solid (Fonticons, Inc.): icons CC BY 4.0, font SIL OFL 1.1. See LICENSE-FontAwesome.txt."
+ },
+ "fontawesome_zip_sha256": "5717251cdd7b3f3df989f9fada0ca65b6609045c04a0c1bd78fb27acb3bf84cb",
+ "glyphs": [
+  {
+   "key": "music",
+   "label": "Music",
+   "source": "graphite",
+   "ref": "music",
+   "colours": [
+    "#ff5e7e",
+    "#e0224e"
+   ]
+  },
+  {
+   "key": "videos",
+   "label": "Videos",
+   "source": "graphite",
+   "ref": "videos",
+   "colours": [
+    "#4da3ff",
+    "#1d5fe0"
+   ]
+  },
+  {
+   "key": "fitness",
+   "label": "Fitness",
+   "source": "graphite",
+   "ref": "fitness",
+   "colours": [
+    "#5be08b",
+    "#17a85a"
+   ]
+  },
+  {
+   "key": "podcasts",
+   "label": "Podcasts",
+   "source": "graphite",
+   "ref": "podcasts",
+   "colours": [
+    "#c77bf2",
+    "#8733d1"
+   ]
+  },
+  {
+   "key": "photos",
+   "label": "Photos",
+   "source": "graphite",
+   "ref": "photos",
+   "colours": [
+    "#ffc24d",
+    "#f58a1f"
+   ]
+  },
+  {
+   "key": "radio",
+   "label": "Radio",
+   "source": "graphite",
+   "ref": "radio",
+   "colours": [
+    "#ff8a5c",
+    "#e8501f"
+   ]
+  },
+  {
+   "key": "clock",
+   "label": "Clock",
+   "source": "graphite",
+   "ref": "clock",
+   "colours": [
+    "#4b5160",
+    "#1f222b"
+   ]
+  },
+  {
+   "key": "settings",
+   "label": "Settings",
+   "source": "graphite",
+   "ref": "settings",
+   "colours": [
+    "#8e96a6",
+    "#565d6d"
+   ]
+  },
+  {
+   "key": "audiobooks",
+   "label": "Audiobooks",
+   "source": "graphite",
+   "ref": "audiobooks",
+   "colours": [
+    "#ffa94d",
+    "#e8711c"
+   ]
+  },
+  {
+   "key": "itunesu",
+   "label": "iTunes U",
+   "source": "graphite",
+   "ref": "itunesu",
+   "colours": [
+    "#b5835a",
+    "#7a4a2c"
+   ]
+  },
+  {
+   "key": "voicememos",
+   "label": "Voice Memos",
+   "source": "graphite",
+   "ref": "voicememos",
+   "colours": [
+    "#5aa9ff",
+    "#1f6fe0"
+   ]
+  },
+  {
+   "key": "app-airpods",
+   "label": "AirPods",
+   "source": "graphite",
+   "ref": "airpods",
+   "colours": [
+    "#7b7b80",
+    "#525256"
+   ]
+  },
+  {
+   "key": "app-books",
+   "label": "Books",
+   "source": "fontawesome",
+   "ref": "book",
+   "colours": [
+    "#56d0f6",
+    "#2ea4c9"
+   ]
+  },
+  {
+   "key": "app-calculator",
+   "label": "Calculator",
+   "source": "graphite",
+   "ref": "calculator",
+   "colours": [
+    "#31b2f6",
+    "#0b87c9"
+   ]
+  },
+  {
+   "key": "app-calendar",
+   "label": "Calendar",
+   "source": "graphite",
+   "ref": "calendar",
+   "colours": [
+    "#52c972",
+    "#2a9d49"
+   ]
+  },
+  {
+   "key": "app-clock",
+   "label": "Clock",
+   "source": "graphite",
+   "ref": "alarmclock",
+   "colours": [
+    "#8093ac",
+    "#566981"
+   ]
+  },
+  {
+   "key": "app-contacts",
+   "label": "Contacts",
+   "source": "fontawesome",
+   "ref": "address-book",
+   "colours": [
+    "#4993c4",
+    "#226998"
+   ]
+  },
+  {
+   "key": "app-countdown",
+   "label": "Countdown",
+   "source": "fontawesome",
+   "ref": "hourglass-half",
+   "colours": [
+    "#9f60b9",
+    "#74388e"
+   ]
+  },
+  {
+   "key": "app-dictionary",
+   "label": "Dictionary",
+   "source": "graphite",
+   "ref": "dictionary",
+   "colours": [
+    "#cd7ff1",
+    "#a155c3"
+   ]
+  },
+  {
+   "key": "app-elements",
+   "label": "Elements",
+   "source": "fontawesome",
+   "ref": "atom",
+   "colours": [
+    "#ea756d",
+    "#bd4c44"
+   ]
+  },
+  {
+   "key": "app-entrain",
+   "label": "Entrain",
+   "source": "graphite",
+   "ref": "entrain",
+   "colours": [
+    "#9c74f7",
+    "#724bca"
+   ]
+  },
+  {
+   "key": "app-files",
+   "label": "Files",
+   "source": "graphite",
+   "ref": "files",
+   "colours": [
+    "#56d0f6",
+    "#2ea4c9"
+   ]
+  },
+  {
+   "key": "app-ios",
+   "label": "iOS",
+   "source": "fontawesome",
+   "ref": "mobile-screen-button",
+   "colours": [
+    "#418ee5",
+    "#1964b8"
+   ]
+  },
+  {
+   "key": "app-level",
+   "label": "Level",
+   "source": "graphite",
+   "ref": "level",
+   "colours": [
+    "#31b2f6",
+    "#0b87c9"
+   ]
+  },
+  {
+   "key": "app-notes",
+   "label": "Notes",
+   "source": "graphite",
+   "ref": "notes",
+   "colours": [
+    "#f4c628",
+    "#c69a02"
+   ]
+  },
+  {
+   "key": "app-paint",
+   "label": "Paint",
+   "source": "graphite",
+   "ref": "paint",
+   "colours": [
+    "#cd7ff1",
+    "#a155c3"
+   ]
+  },
+  {
+   "key": "app-passwords",
+   "label": "Passwords",
+   "source": "fontawesome",
+   "ref": "key",
+   "colours": [
+    "#56d0f6",
+    "#2ea4c9"
+   ]
+  },
+  {
+   "key": "app-reminders",
+   "label": "Reminders",
+   "source": "fontawesome",
+   "ref": "list-check",
+   "colours": [
+    "#8093ac",
+    "#566981"
+   ]
+  },
+  {
+   "key": "app-remote",
+   "label": "Remote",
+   "source": "graphite",
+   "ref": "remote",
+   "colours": [
+    "#9f60b9",
+    "#74388e"
+   ]
+  },
+  {
+   "key": "app-screenshot",
+   "label": "Screenshot",
+   "source": "graphite",
+   "ref": "screenshot",
+   "colours": [
+    "#4993c4",
+    "#226998"
+   ]
+  },
+  {
+   "key": "app-sensors",
+   "label": "Sensors",
+   "source": "fontawesome",
+   "ref": "compass",
+   "colours": [
+    "#c9574b",
+    "#9d2f23"
+   ]
+  },
+  {
+   "key": "app-wallet",
+   "label": "Wallet",
+   "source": "fontawesome",
+   "ref": "wallet",
+   "colours": [
+    "#f4c628",
+    "#c69a02"
+   ]
+  },
+  {
+   "key": "app-blocks",
+   "label": "Blocks",
+   "source": "graphite",
+   "ref": "blocks",
+   "colours": [
+    "#77ae52",
+    "#4e832b"
+   ]
+  },
+  {
+   "key": "app-breakout",
+   "label": "Breakout",
+   "source": "fontawesome",
+   "ref": "cubes-stacked",
+   "colours": [
+    "#ea756d",
+    "#bd4c44"
+   ]
+  },
+  {
+   "key": "app-chess",
+   "label": "Chess",
+   "source": "fontawesome",
+   "ref": "chess-knight",
+   "colours": [
+    "#ae6e52",
+    "#83452b"
+   ]
+  },
+  {
+   "key": "app-connect4",
+   "label": "Connect4",
+   "source": "graphite",
+   "ref": "connect4",
+   "colours": [
+    "#eaa852",
+    "#bd7d2b"
+   ]
+  },
+  {
+   "key": "app-crosswords",
+   "label": "Crosswords",
+   "source": "graphite",
+   "ref": "crosswords",
+   "colours": [
+    "#f4c628",
+    "#c69a02"
+   ]
+  },
+  {
+   "key": "app-freecell",
+   "label": "Freecell",
+   "source": "graphite",
+   "ref": "freecell",
+   "colours": [
+    "#ea756d",
+    "#bd4c44"
+   ]
+  },
+  {
+   "key": "app-g2048",
+   "label": "G2048",
+   "source": "graphite",
+   "ref": "g2048",
+   "colours": [
+    "#31b2f6",
+    "#0b87c9"
+   ]
+  },
+  {
+   "key": "app-golf",
+   "label": "Golf",
+   "source": "graphite",
+   "ref": "golf",
+   "colours": [
+    "#52c972",
+    "#2a9d49"
+   ]
+  },
+  {
+   "key": "app-headsup",
+   "label": "Heads Up",
+   "source": "fontawesome",
+   "ref": "lightbulb",
+   "colours": [
+    "#ae6e52",
+    "#83452b"
+   ]
+  },
+  {
+   "key": "app-holdem",
+   "label": "Holdem",
+   "source": "fontawesome",
+   "ref": "coins",
+   "colours": [
+    "#8093ac",
+    "#566981"
+   ]
+  },
+  {
+   "key": "app-mahjong",
+   "label": "Mahjong",
+   "source": "graphite",
+   "ref": "mahjong",
+   "colours": [
+    "#eaa852",
+    "#bd7d2b"
+   ]
+  },
+  {
+   "key": "app-match3",
+   "label": "Match3",
+   "source": "fontawesome",
+   "ref": "gem",
+   "colours": [
+    "#4993c4",
+    "#226998"
+   ]
+  },
+  {
+   "key": "app-minesweeper",
+   "label": "Minesweeper",
+   "source": "graphite",
+   "ref": "minesweeper",
+   "colours": [
+    "#c9574b",
+    "#9d2f23"
+   ]
+  },
+  {
+   "key": "app-pong",
+   "label": "Pong",
+   "source": "graphite",
+   "ref": "pong",
+   "colours": [
+    "#52c972",
+    "#2a9d49"
+   ]
+  },
+  {
+   "key": "app-quiz",
+   "label": "Quiz",
+   "source": "fontawesome",
+   "ref": "circle-question",
+   "colours": [
+    "#ae6e52",
+    "#83452b"
+   ]
+  },
+  {
+   "key": "app-rhythm",
+   "label": "Rhythm",
+   "source": "fontawesome",
+   "ref": "drum",
+   "colours": [
+    "#eaa852",
+    "#bd7d2b"
+   ]
+  },
+  {
+   "key": "app-simonsays",
+   "label": "Simon Says",
+   "source": "graphite",
+   "ref": "simonsays",
+   "colours": [
+    "#f4c628",
+    "#c69a02"
+   ]
+  },
+  {
+   "key": "app-snake",
+   "label": "Snake",
+   "source": "fontawesome",
+   "ref": "worm",
+   "colours": [
+    "#56d0f6",
+    "#2ea4c9"
+   ]
+  },
+  {
+   "key": "app-solitaire",
+   "label": "Solitaire",
+   "source": "fontawesome",
+   "ref": "clover",
+   "colours": [
+    "#ea756d",
+    "#bd4c44"
+   ]
+  },
+  {
+   "key": "app-sudoku",
+   "label": "Sudoku",
+   "source": "graphite",
+   "ref": "sudoku",
+   "colours": [
+    "#ae6e52",
+    "#83452b"
+   ]
+  },
+  {
+   "key": "app-tetris",
+   "label": "Tetris",
+   "source": "graphite",
+   "ref": "tetris",
+   "colours": [
+    "#8093ac",
+    "#566981"
+   ]
+  },
+  {
+   "key": "app-tictactoe",
+   "label": "Tictactoe",
+   "source": "graphite",
+   "ref": "tictactoe",
+   "colours": [
+    "#eaa852",
+    "#bd7d2b"
+   ]
+  },
+  {
+   "key": "app-tiltball",
+   "label": "Tilt Ball",
+   "source": "graphite",
+   "ref": "tiltball",
+   "colours": [
+    "#4993c4",
+    "#226998"
+   ]
+  },
+  {
+   "key": "app-tower",
+   "label": "Tower",
+   "source": "fontawesome",
+   "ref": "layer-group",
+   "colours": [
+    "#9f60b9",
+    "#74388e"
+   ]
+  },
+  {
+   "key": "app-wordle",
+   "label": "Wordle",
+   "source": "graphite",
+   "ref": "wordle",
+   "colours": [
+    "#ea756d",
+    "#bd4c44"
+   ]
+  },
+  {
+   "key": "app-opengl",
+   "label": "OpenGL",
+   "source": "graphite",
+   "ref": "opengl",
+   "colours": [
+    "#f4c628",
+    "#c69a02"
+   ]
+  }
+ ]
+}

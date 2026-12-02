@@ -1,0 +1,31 @@
+# Publishes site/ to GitHub Pages. Runs only when started by hand (Actions -> Deploy GitHub Pages),
+# after Settings -> Pages -> Source is set to "GitHub Actions". The site is static; visitors' firmware
+# is processed in their own browser and never uploaded.
+name: Deploy GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
