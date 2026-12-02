@@ -601,6 +601,7 @@ $("#build").addEventListener("click", async () => {
         </ol>
         To undo, update the same way with <a href="#" class="link" id="download-undo">your original IPSW</a>.
         Restoring instead erases the iPod and installs Apple's version for your model${state.model === "2012" ? " (1.0.4 on the 2012 model)" : ""}.
+        <p>If the iPod gets stuck on the Apple logo or in recovery mode, connect it, hold <kbd>Shift</kbd> (<kbd>Option</kbd> in Finder), click <strong>Restore</strong> and choose <code>${escapeHtml(fileName)}</code>. This erases the iPod.</p>
       </details>`;
     $("#download-undo").addEventListener("click", async (e) => {
       e.preventDefault();
