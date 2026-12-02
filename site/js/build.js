@@ -71,6 +71,13 @@ export function slotPayload(r, img, look, existing) {
   return map ? recolourPayload(db, img, map) : null;
 }
 
+// Members in the order NanoApps' IPSWs use: Firmware.MSE first, the rest as in the original.
+// Device-tested 2026-12-02 on a 2012 model: Apple's 1.1.2 stored with the bootloader first (Apple's own
+// order) goes to recovery mode; the same firmware with Firmware.MSE first restores.
+function outputOrder(zip) {
+  return [...zip.filter((e) => e.name === "Firmware.MSE"), ...zip.filter((e) => e.name !== "Firmware.MSE")];
+}
+
 function same(a, b) {
   if (a.length !== b.length) return false;
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
@@ -84,7 +91,7 @@ export async function originalForModel(r, model) {
   const manifest = manifestFor(r.members.get("manifest.plist"), model);
   const expected = new Map(r.members);
   expected.set("manifest.plist", manifest);
-  const members = r.zip.map((entry) => {
+  const members = outputOrder(r.zip).map((entry) => {
     if (entry.name === "Firmware.MSE") return { entry, parts: [r.mse], crc: crc32(r.mse) };
     const data = expected.get(entry.name);
     return { entry, parts: [data], crc: data === r.members.get(entry.name) ? entry.crc : crc32(data) };
@@ -175,7 +182,7 @@ export async function buildTheme(r, look, step = () => {}) {
   // The manifest names the iPod model iTunes should accept this file for.
   const expected = new Map(r.members);
   expected.set("manifest.plist", manifestFor(r.members.get("manifest.plist"), look.model));
-  const members = r.zip.map((entry) => {
+  const members = outputOrder(r.zip).map((entry) => {
     if (entry.name === "Firmware.MSE") return { entry, parts, crc };
     const data = expected.get(entry.name);
     return { entry, parts: [data], crc: data === r.members.get(entry.name) ? entry.crc : crc32(data) };
@@ -196,7 +203,7 @@ export async function verifyBuild(blob, r, patches, pieces, expected = r.members
   const built = new Uint8Array(await blob.arrayBuffer());
   const fail = (msg) => { throw new Error(`Check failed, nothing was saved: ${msg}`); };
   const entries = listZip(built);
-  if (entries.map((e) => e.name).join("\n") !== r.zip.map((e) => e.name).join("\n")) fail("the zip's file list changed");
+  if (entries.map((e) => e.name).join("\n") !== outputOrder(r.zip).map((e) => e.name).join("\n")) fail("the zip's file list changed");
   let changedBytes = 0;
   for (const e of entries) {
     const data = await readEntry(built, e); // checks size and CRC

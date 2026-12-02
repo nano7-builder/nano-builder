@@ -3,7 +3,8 @@
 usage: python tools/verify_build.py ORIGINAL.ipsw BUILT.ipsw [--sheet OUT.png]
 
 Passes only if:
-  - the zip holds the same files in the same order, and every file except Firmware.MSE is identical,
+  - the zip holds the same files, Firmware.MSE first (a 2012 model won't restore a stored IPSW with the
+    bootloader first) and the rest in the original order, and every file except Firmware.MSE is identical,
     apart from manifest.plist's UpdaterFamilyID (which nano 7G model the file is for)
   - Firmware.MSE has the same size, and every changed byte is inside some image's pixel data
     in the artwork database, or inside /Resources/Fonts/HelveticaBold.ttf (headers, tables, the
@@ -108,6 +109,7 @@ def main():
             problems.append(f"CRC error in {bad}")
         names_o = [i.filename for i in zo.infolist()]
         names_b = [i.filename for i in zb.infolist()]
+        names_o = [n for n in names_o if n == "Firmware.MSE"] + [n for n in names_o if n != "Firmware.MSE"]
         if names_o != names_b:
             problems.append(f"file list differs: {names_o} vs {names_b}")
         for n in names_o:
