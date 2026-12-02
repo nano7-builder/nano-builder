@@ -2,6 +2,8 @@
 
 **https://nano7-builder.github.io/nano-builder/**
 
+![Four home screens with different icon styles, fonts and wallpapers](docs/images/home-screens.png)
+
 A theme editor for the iPod nano 7th generation. Open the iPod software update (`.ipsw`), choose a
 look, see it live, and download a themed copy for your iPod. Everything happens in your browser;
 your firmware is never uploaded.
@@ -16,6 +18,11 @@ your firmware is never uploaded.
 - **NanoApps** (optional): the [NanoApps](https://github.com/nfzerox/NanoApps) homebrew runtime and
   the apps you pick, plus the [n7airpods](https://github.com/danfragoso/n7airpods) AirPods app.
 - **Presets:** save and load your choices as JSON.
+
+![Icon styles: Light, Colour, Graphite, Circle and a custom style](docs/images/icons.png)
+
+The images are mock-ups drawn with the site's own icons, fonts and wallpapers
+(`tools/make_readme_images.py`).
 
 ## Using it
 
@@ -36,6 +43,7 @@ A gradient or photo wallpaper is chosen once in Settings → Wallpaper.
 Everything bundled can be rebuilt from this repo:
 
 - `site/icons/`: glyph sheet, by `tools/make_glyph_sheet.py`.
+- `docs/images/`: README images, by `tools/make_readme_images.py`.
 - `site/fonts/`: interface fonts from pinned OFL sources, by `tools/make_ui_fonts.py`. The page
   completes them with the user's own Helvetica Bold; nothing of Apple's is bundled.
 - `site/nanoapps/NanoApps-disk.zip`: NanoApps' release asset, unchanged, by `tools/vendor_nanoapps.py`.
